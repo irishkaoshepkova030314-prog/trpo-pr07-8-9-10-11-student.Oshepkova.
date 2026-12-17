@@ -17,23 +17,20 @@ final class ProductRepository
     /** @return Product[] */
     public function all(): array
     {
-        if ($this->cache !== null) {
-            return $this->cache;
-        }
+        if ($this->cache !== null) return $this->cache;
 
         if (!is_file($this->filePath)) {
             return $this->cache = [];
         }
 
-        $raw = file_get_contents($this->filePath);
-        $rows = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+        $rows = json_decode(file_get_contents($this->filePath), true, flags: JSON_THROW_ON_ERROR);
 
         $this->cache = array_map(
             fn(array $r) => new Product(
                 (int)$r['id'],
                 (string)$r['name'],
                 (float)$r['price'],
-                (int)$r['category_id'],
+                (int)($r['category_id'] ?? 0),
                 (int)($r['stock'] ?? 0)
             ),
             $rows
@@ -45,9 +42,7 @@ final class ProductRepository
     public function findById(int $id): ?Product
     {
         foreach ($this->all() as $product) {
-            if ($product->id === $id) {
-                return $product;
-            }
+            if ($product->id === $id) return $product;
         }
         return null;
     }
@@ -55,9 +50,7 @@ final class ProductRepository
     /** @return Product[] */
     public function filterByCategory(?int $categoryId): array
     {
-        if ($categoryId === null) {
-            return $this->all();
-        }
+        if ($categoryId === null) return $this->all();
         return array_values(array_filter(
             $this->all(),
             fn(Product $p) => $p->categoryId === $categoryId

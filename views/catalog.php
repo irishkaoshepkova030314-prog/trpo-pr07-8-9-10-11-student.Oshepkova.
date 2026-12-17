@@ -1,5 +1,4 @@
 <?php
-// views/catalog.php
 /** @var App\Model\Product[] $items */
 /** @var App\Model\Category[] $categories */
 /** @var ?int $currentCategory */
@@ -20,7 +19,6 @@
                 <?php endforeach; ?>
             </select>
         </label>
-
         <label>
             Сортировка:
             <select name="sort">
@@ -29,7 +27,6 @@
                 <option value="price_desc" <?= $currentSort === 'price_desc' ? 'selected' : '' ?>>Цена ↓</option>
             </select>
         </label>
-
         <button type="submit">Применить</button>
     </form>
 
@@ -39,13 +36,13 @@
         <div class="catalog-grid">
             <?php foreach ($items as $product): ?>
                 <article class="card">
-                    <h2>
-                        <a href="/catalog/<?= $product->id ?>">
-                            <?= e($product->name) ?>
-                        </a>
-                    </h2>
+                    <h2><a href="/catalog/<?= $product->id ?>"><?= e($product->name) ?></a></h2>
                     <p>Цена: <?= e($product->formattedPrice()) ?></p>
-                    <p>На складе: <?= $product->stock ?> шт.</p>
+
+                    <form method="POST" action="/cart/add">
+                        <input type="hidden" name="product_id" value="<?= $product->id ?>">
+                        <button type="submit" class="btn-add">В корзину</button>
+                    </form>
                 </article>
             <?php endforeach; ?>
         </div>

@@ -13,11 +13,10 @@ final class Router
     public function dispatch(string $path): void
     {
         if (isset($this->routes[$path])) {
-            $this->call($this->routes[$path], []);
-            return;
-        }
+    $this->call($this->routes[$path], []);
+    return;
+    }   
 
-        // /catalog/{id}
         if (preg_match('#^/catalog/(\d+)$#', $path, $m)) {
             $this->call([\App\Controller\CatalogController::class, 'show'], [(int)$m[1]]);
             return;
@@ -42,12 +41,21 @@ final class Router
 
     private function make(string $class): object
     {
+        $productRepo = new \App\Repository\ProductRepository(
+            __DIR__ . '/../../dataset/products.json'
+        );
+
         if ($class === \App\Controller\CatalogController::class) {
             return new $class(
-                new \App\Repository\ProductRepository(__DIR__ . '/../../dataset/products.json'),
+                $productRepo,
                 new \App\Repository\CategoryRepository(__DIR__ . '/../../dataset/categories.json')
             );
         }
+
+        if ($class === \App\Controller\CartController::class) {
+            return new $class(new \App\Service\CartService($productRepo));
+        }
+
         return new $class();
     }
 

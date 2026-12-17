@@ -2,6 +2,7 @@
 // views/layout.php
 /** @var string $title */
 /** @var string $content */
+$cartCount = array_sum($_SESSION['cart'] ?? []);
 ?>
 <!doctype html>
 <html lang="ru">
@@ -18,6 +19,7 @@
             <a href="/">Главная</a>
             <a href="/catalog">Каталог</a>
             <a href="/about">О магазине</a>
+            <a href="/cart">Корзина (<?= (int)$cartCount ?>)</a>
         </nav>
     </header>
 

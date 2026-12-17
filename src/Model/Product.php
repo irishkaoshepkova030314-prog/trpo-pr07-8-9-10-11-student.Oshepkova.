@@ -11,17 +11,12 @@ final class Product
         public readonly int $id,
         public readonly string $name,
         public readonly float $price,
-        public readonly int $categoryId,
-        public readonly int $stock
+        public readonly int $categoryId = 0,
+        public readonly int $stock = 0
     ) {}
 
     public function formattedPrice(): string
     {
         return number_format($this->price, 0, ',', ' ') . ' ₽';
-    }
-
-    public function inStock(): bool
-    {
-        return $this->stock > 0;
     }
 }
