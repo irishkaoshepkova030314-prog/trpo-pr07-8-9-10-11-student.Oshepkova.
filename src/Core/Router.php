@@ -3,6 +3,8 @@
 
 declare(strict_types=1);
 
+namespace App\Core;
+
 final class Router
 {
     /** @param array<string, array{0: class-string, 1: string}> $routes */
@@ -10,26 +12,53 @@ final class Router
 
     public function dispatch(string $path): void
     {
-        if (!isset($this->routes[$path])) {
+        if (isset($this->routes[$path])) {
+            $this->call($this->routes[$path], []);
+            return;
+        }
+
+        // /catalog/{id}
+        if (preg_match('#^/catalog/(\d+)$#', $path, $m)) {
+            $this->call([\App\Controller\CatalogController::class, 'show'], [(int)$m[1]]);
+            return;
+        }
+
+        http_response_code(404);
+        $this->notFound();
+    }
+
+    private function call(array $route, array $args): void
+    {
+        [$class, $method] = $route;
+
+        if (!class_exists($class) || !method_exists($class, $method)) {
             $this->notFound();
             return;
         }
 
-        [$controllerClass, $method] = $this->routes[$path];
+        $controller = $this->make($class);
+        $controller->$method(...$args);
+    }
 
-        if (!class_exists($controllerClass) || !method_exists($controllerClass, $method)) {
-            $this->notFound();
-            return;
+    private function make(string $class): object
+    {
+        if ($class === \App\Controller\CatalogController::class) {
+            return new $class(
+                new \App\Repository\ProductRepository(__DIR__ . '/../../dataset/products.json'),
+                new \App\Repository\CategoryRepository(__DIR__ . '/../../dataset/categories.json')
+            );
         }
-
-        $controller = new $controllerClass();
-        $controller->$method();
+        return new $class();
     }
 
     private function notFound(): void
     {
         http_response_code(404);
-        require_once __DIR__ . '/../Controller/ErrorController.php';
-        (new ErrorController())->notFound();
+        $class = \App\Controller\ErrorController::class;
+        if (class_exists($class)) {
+            (new $class())->notFound();
+        } else {
+            echo '404 Not Found';
+        }
     }
 }
