@@ -21,7 +21,7 @@ function render(string $view, array $data = []): void
     require __DIR__ . '/../../views/layout.php';
 }
 
-function e(string $value): string
+function e(?string $value): string
 {
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }

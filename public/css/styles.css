@@ -36,3 +36,12 @@ body {
     padding: 1rem;
 }
 footer { text-align: center; padding: 2rem; color: #6b7280; }
+
+.cart-table { width: 100%; border-collapse: collapse; background: #fff; }
+.cart-table th, .cart-table td { padding: .6rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
+.flash { background: #e8f5e9; border: 1px solid #66bb6a; color: #1b5e20; padding: .7rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+.btn-add, .btn-remove { padding: .4rem .8rem; border: 0; border-radius: 6px; cursor: pointer; }
+.btn-add { background: #315efb; color: #fff; }
+.btn-remove { background: #e53935; color: #fff; }
+.qty-form { display: inline-flex; gap: .3rem; }
+.qty-form input { width: 4rem; padding: .3rem; }
