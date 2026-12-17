@@ -45,3 +45,10 @@ footer { text-align: center; padding: 2rem; color: #6b7280; }
 .btn-remove { background: #e53935; color: #fff; }
 .qty-form { display: inline-flex; gap: .3rem; }
 .qty-form input { width: 4rem; padding: .3rem; }
+.checkout-form { max-width: 32rem; background: #fff; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 12px; }
+.checkout-form label { display: flex; flex-direction: column; gap: .3rem; margin-bottom: 1rem; font-weight: 600; }
+.checkout-form input,
+.checkout-form select,
+.checkout-form textarea { padding: .5rem; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }
+.checkout-form .error { color: #b91c1c; font-weight: 400; font-size: .9rem; }
+.flash-error { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }

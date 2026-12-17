@@ -54,3 +54,19 @@
 - Flash-сообщение хранится в `$_SESSION['flash']` и удаляется после первого показа в `CartController::index()`.
 - Счётчик корзины в шапке вычисляется как сумма количеств из `$_SESSION['cart']`.
 - Сессия запускается централизованно в `public/index.php`.
+
+## Checkout (PR10)
+
+### Последовательность
+GET /checkout → форма с методами доставки из delivery_methods.json
+POST /checkout/submit → OrderValidator проверяет поля
+  ├─ ошибки → снова форма с $errors и $old
+  └─ успех → CheckoutData → Order → сохраняем в dataset/orders_seed.json
+              → очищаем $_SESSION['cart']
+              → redirect на /checkout/success?number=...
+
+- Валидация в `App\Service\OrderValidator`.
+- Заказ создаётся только после успешной валидации.
+- `OrderService` читает/пишет JSON с `LOCK_EX` и контролем ошибок.
+- CSRF-токен в `$_SESSION['csrf']` проверяется в POST.
+- Страница подтверждения показывает номер, доставку и сумму, без адреса и email.

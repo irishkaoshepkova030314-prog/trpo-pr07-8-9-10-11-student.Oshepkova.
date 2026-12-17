@@ -13,9 +13,9 @@ final class Router
     public function dispatch(string $path): void
     {
         if (isset($this->routes[$path])) {
-    $this->call($this->routes[$path], []);
-    return;
-    }   
+            $this->call($this->routes[$path], []);
+            return;
+        }
 
         if (preg_match('#^/catalog/(\d+)$#', $path, $m)) {
             $this->call([\App\Controller\CatalogController::class, 'show'], [(int)$m[1]]);
@@ -54,6 +54,15 @@ final class Router
 
         if ($class === \App\Controller\CartController::class) {
             return new $class(new \App\Service\CartService($productRepo));
+        }
+
+        if ($class === \App\Controller\CheckoutController::class) {
+            return new $class(
+                new \App\Service\CartService($productRepo),
+                new \App\Repository\DeliveryRepository(__DIR__ . '/../../dataset/delivery_methods.json'),
+                new \App\Service\OrderValidator(),
+                new \App\Service\OrderService(__DIR__ . '/../../dataset/orders_seed.json')
+            );
         }
 
         return new $class();

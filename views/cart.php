@@ -52,5 +52,9 @@
                 </tr>
             </tfoot>
         </table>
+
+        <p style="margin-top: 1rem;">
+            <a class="btn-add" href="/checkout">Оформить заказ</a>
+        </p>
     <?php endif; ?>
 </section>
