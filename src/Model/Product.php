@@ -1,0 +1,22 @@
+<?php
+// src/Model/Product.php
+
+declare(strict_types=1);
+
+namespace App\Model;
+
+final class Product
+{
+    public function __construct(
+        public readonly int $id,
+        public readonly string $name,
+        public readonly float $price,
+        public readonly int $categoryId = 0,
+        public readonly int $stock = 0
+    ) {}
+
+    public function formattedPrice(): string
+    {
+        return number_format($this->price, 0, ',', ' ') . ' ₽';
+    }
+}
