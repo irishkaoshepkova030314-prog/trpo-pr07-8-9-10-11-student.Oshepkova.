@@ -70,3 +70,36 @@ POST /checkout/submit → OrderValidator проверяет поля
 - `OrderService` читает/пишет JSON с `LOCK_EX` и контролем ошибок.
 - CSRF-токен в `$_SESSION['csrf']` проверяется в POST.
 - Страница подтверждения показывает номер, доставку и сумму, без адреса и email.
+
+
+## Checkout (PR11)
+## Architecture checklist (architecture_checklist.csv)
+
+| Item | Required | Где реализовано |
+|------|----------|-----------------|
+| Single entry point | yes | `public/index.php` — единственный вход |
+| Router without HTML | yes | `src/Core/Router.php` только вызывает контроллеры, HTML не формирует |
+| Controllers choose views | yes | `CatalogController`, `CartController`, `CheckoutController`, `HomeController` вызывают `render()` |
+| Models without HTTP globals | yes | `src/Model/*` не используют `$_GET/$_POST/$_SESSION` |
+| Views without data access | yes | `views/*.php` только выводят данные через `e()` |
+| Namespaces | yes | `namespace App\...` во всех классах `src/` |
+| Autoload | yes | `src/autoload.php` (spl_autoload_register) |
+| 404 handler | yes | `Router::notFound()` → `ErrorController::notFound()` → `views/404.php` |
+
+## Route tests (route_tests.csv)
+
+| Method | Path | Expected | Реальный результат |
+|--------|------|----------|--------------------|
+| GET | `/` | 200 | 200 |
+| GET | `/catalog` | 200 | 200 |
+| GET | `/cart` | 200 | 200 |
+| GET | `/unknown` | 404 | 404 |
+| POST | `/cart/add` | 302 | 302 → /cart |
+
+## Security cases (security_cases.json)
+
+| Кейс | Ожидание | Как проверено |
+|------|----------|---------------|
+| `<script>alert(1)</script>` в имени | escaped | Выводится через `e()` как `&lt;script&gt;...` |
+| `qty: -1` | rejected | `CartService::add` возвращает false, в корзину не попадает |
+| `product_id: 99999` | not_found | `findById` → null, товар не добавляется, flash-сообщение |
