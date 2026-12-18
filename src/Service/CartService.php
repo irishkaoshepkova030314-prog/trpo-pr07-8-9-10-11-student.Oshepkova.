@@ -12,13 +12,11 @@ final class CartService
 {
     public function __construct(private ProductRepository $products) {}
 
-    /** @return array<int,int> id => qty */
     private function raw(): array
     {
         return $_SESSION['cart'] ?? [];
     }
 
-    /** @return array{items: array<int,array{product:Product,qty:int,sum:float}>, total: float, count: int} */
     public function details(): array
     {
         $items = [];
@@ -39,13 +37,6 @@ final class CartService
         }
 
         return ['items' => $items, 'total' => $total, 'count' => $count];
-    }
-
-    public function count(): int
-    {
-        $count = 0;
-        foreach ($this->raw() as $qty) $count += (int)$qty;
-        return $count;
     }
 
     public function add(int $productId, int $qty = 1): bool

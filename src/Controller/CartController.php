@@ -28,15 +28,19 @@ final class CartController
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
+            header('Allow: POST');
+            echo 'Method Not Allowed';
             return;
         }
 
         $productId = (int)($_POST['product_id'] ?? 0);
-        $qty = max(1, (int)($_POST['qty'] ?? 1));
+        $qty = (int)($_POST['qty'] ?? 1);
 
-        $_SESSION['flash'] = $this->cart->add($productId, $qty)
-            ? 'Товар добавлен в корзину.'
-            : 'Не удалось добавить товар.';
+        if ($productId <= 0 || $this->cart->add($productId, max(1, $qty))) {
+            $_SESSION['flash'] = 'Товар добавлен в корзину.';
+        } else {
+            $_SESSION['flash'] = 'Товар не найден или некорректное количество.';
+        }
 
         header('Location: /cart');
         exit;
@@ -52,9 +56,14 @@ final class CartController
         $productId = (int)($_POST['product_id'] ?? 0);
         $qty = (int)($_POST['qty'] ?? 0);
 
-        $_SESSION['flash'] = $this->cart->update($productId, $qty)
-            ? 'Корзина обновлена.'
-            : 'Некорректное количество.';
+        if ($qty <= 0) {
+            $this->cart->remove($productId);
+            $_SESSION['flash'] = 'Количество должно быть положительным — товар удалён.';
+        } elseif ($this->cart->update($productId, $qty)) {
+            $_SESSION['flash'] = 'Корзина обновлена.';
+        } else {
+            $_SESSION['flash'] = 'Некорректное количество или товар не найден.';
+        }
 
         header('Location: /cart');
         exit;
@@ -68,7 +77,6 @@ final class CartController
         }
 
         $productId = (int)($_POST['product_id'] ?? 0);
-
         $_SESSION['flash'] = $this->cart->remove($productId)
             ? 'Товар удалён из корзины.'
             : 'Товар не найден в корзине.';
